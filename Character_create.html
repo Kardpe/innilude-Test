@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nocturne - Character Creation</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  font-family: "Segoe UI", sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+/* === PARTICLES === */
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 1;
+  z-index: 1;
+}
+
+.particle {
+  position: absolute;
+  bottom: -20px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-120vh); }
+}
+
+/* === BACKGROUND IMAGE === */
+#bg-image {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.3;
+  z-index: 0;
+}
+
+/* === FADE OVERLAY === */
+#fade {
+  position: fixed;
+  inset: 0;
+  background: black;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 1s ease;
+  z-index: 9999;
+}
+
+/* === MAIN CONTAINER === */
+#creation-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 90%;
+  max-width: 1200px;
+  height: 80%;
+  max-height: 700px;
+  gap: 60px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === CHARACTER DISPLAY === */
+#character-display {
+  flex: 0 0 600px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#character-png {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgba(179,175,101,0.35));
+  animation: aura 5s ease-in-out infinite;
+}
+
+@keyframes aura {
+  0%   { filter: drop-shadow(0 0 12px rgba(179,175,101,0.25)); }
+  50%  { filter: drop-shadow(0 0 22px rgba(179,175,101,0.45)); }
+  100% { filter: drop-shadow(0 0 12px rgba(179,175,101,0.25)); }
+}
+
+/* === FORM PANEL === */
+#form-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 500px;
+}
+
+/* === NAME INPUT === */
+.input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section-title {
+  color: rgb(200, 222, 76);
+  font-size: 24px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+#name-input {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(196, 216, 103, 0.5);
+  color: rgb(204, 200, 92);
+  font-size: 28px;
+  padding: 15px 20px;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+#name-input:focus {
+  background: rgba(255,255,255,0.15);
+  border-color: rgb(236, 234, 122);
+  box-shadow: 0 0 15px rgba(255,255,255,0.4);
+}
+
+#name-input::placeholder {
+  color: rgba(255,255,255,0.3);
+}
+
+/* === GENDER SELECTION === */
+.gender-options {
+  display: flex;
+  gap: 50px;
+  justify-content: center;
+}
+
+.gender-box {
+  width: 100px;
+  height: 100px;
+  border: 3px solid rgb(98, 96, 65);
+  background: rgba(255,255,255,0.05);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gender-box:hover {
+  border-color: rgba(179, 175, 101);
+  background: rgba(255,255,255,0.1);
+  transform: scale(1.05);
+}
+
+.gender-box.selected {
+  border-color: rgb(179, 175, 101);
+  background: rgba(255,255,255,0.2);
+  box-shadow: 0 0 20px rgba(255,255,255,0.5);
+}
+
+.gender-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.gender-box.selected .gender-icon {
+  opacity: 1;
+}
+
+.gender-label {
+  position: absolute;
+  bottom: 10px;
+  color: white;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 5px rgba(0,0,0,0.8);
+}
+
+/* === CONFIRM BUTTON === */
+.confirm-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.confirm-box {
+  width: 80px;
+  height: 80px;
+  border: 3px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.05);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  gap: 70px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.confirm-box:hover {
+  border-color: rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.1);
+  transform: scale(1.1);
+}
+
+.confirm-box.active:hover {
+  border-color: rgb(179, 175, 101);
+  box-shadow: 0 0 25px rgb(151, 147, 74);
+}
+
+.confirm-icon {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.confirm-box.active .confirm-icon {
+  opacity: 1;
+}
+
+.confirm-box.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* === ERROR MESSAGE === */
+.error-message {
+  color: #ff4444;
+  font-size: 14px;
+  margin-top: -8px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  text-shadow: 0 0 5px rgba(255,68,68,0.5);
+}
+
+.error-message.show {
+  opacity: 1;
+}
+
+/* === AUDIO === */
+audio {
+  display: none;
+}
+</style>
+</head>
+<body>
+<div id="fade"></div>
+
+<!-- BACKGROUND IMAGE -->
+<div id="bg-image" style="background-image: url('assets/image/bgm225.png');"></div>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- AUDIO -->
+<audio id="bgm" src="assets/bgm/mainmenu.mp3" loop></audio>
+<audio id="click-sound" src="assets/bgm/click_bell.mp3"></audio>
+
+<!-- MAIN CONTENT -->
+<div id="creation-container">
+  
+  <!-- CHARACTER DISPLAY -->
+  <div id="character-display">
+    <img id="character-png" src="assets/image/KARD.png" alt="Character">
+  </div>
+
+  <!-- FORM PANEL -->
+  <div id="form-panel">
+    
+    <!-- NAME INPUT -->
+    <div class="input-section">
+      <div class="section-title">Name your child</div>
+      <input type="text" id="name-input" placeholder="ใส่ชื่อของคุณ..." maxlength="20">
+      <div class="error-message" id="name-error">กรุณาใส่ชื่อ</div>
+    </div>
+
+    <!-- GENDER SELECTION -->
+    <div class="input-section">
+      <div class="section-title">Class</div>
+      <div class="gender-options">
+        <div class="gender-box" data-gender="HandBell">
+          <img class="gender-icon" src="assets/image/male.png" alt="HandBell">
+          
+        </div>
+        <div class="gender-box" data-gender="Chime">
+          <img class="gender-icon" src="assets/image/female.png" alt="Chime">
+
+        </div>
+      </div>
+      <div class="error-message" id="gender-error">กรุณาเลือกเพศ</div>
+    </div>
+
+    <!-- CONFIRM BUTTON -->
+    <div class="confirm-section">
+      <div class="confirm-box disabled" id="confirm-btn">
+        <img class="confirm-icon" src="assets/image/check.png" alt="Confirm">
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- SAVE SYSTEM -->
+<script src="savesystem.js"></script>
+
+<script>
+// ====== ELEMENTS ======
+const nameInput = document.getElementById('name-input');
+const genderBoxes = document.querySelectorAll('.gender-box');
+const confirmBtn = document.getElementById('confirm-btn');
+const nameError = document.getElementById('name-error');
+const genderError = document.getElementById('gender-error');
+const particles = document.getElementById('particles');
+const bgm = document.getElementById('bgm');
+const clickSound = document.getElementById('click-sound');
+const fadeElement = document.getElementById('fade');
+
+// ====== SAVE SYSTEM ======
+const saveManager = new SaveSystem();
+
+// ====== STATE ======
+let selectedGender = null;
+let characterName = '';
+
+// ====== FADE IN ON PAGE LOAD ======
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    fadeElement.style.opacity = '0';
+  }, 100);
+});
+
+// ====== BGM ======
+document.addEventListener('click', () => {
+  bgm.volume = 0.3;
+  bgm.play().catch(() => {});
+}, { once: true });
+
+// ====== CLICK SOUND ======
+function playClick() {
+  clickSound.currentTime = 0;
+  clickSound.play().catch(() => {});
+}
+
+// ====== PARTICLES ======
+function createParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  const duration = Math.random() * 20 + 10;
+  
+  p.style.width = p.style.height = size + 'px';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.opacity = Math.random() * 0.6 + 0.2;
+  p.style.filter = `blur(${Math.random() * 4}px)`;
+  p.style.animationDuration = duration + 's';
+  
+  particles.appendChild(p);
+  setTimeout(() => p.remove(), duration * 1000);
+}
+
+setInterval(createParticle, 80);
+
+// ====== NAME INPUT ======
+nameInput.addEventListener('input', (e) => {
+  characterName = e.target.value.trim();
+  nameError.classList.remove('show');
+  checkFormValid();
+});
+
+// ====== GENDER SELECTION ======
+genderBoxes.forEach(box => {
+  box.addEventListener('click', () => {
+    playClick();
+    
+    genderBoxes.forEach(b => b.classList.remove('selected'));
+    box.classList.add('selected');
+    
+    selectedGender = box.dataset.gender;
+    genderError.classList.remove('show');
+    checkFormValid();
+  });
+});
+
+// ====== VALIDATE FORM ======
+function checkFormValid() {
+  if (characterName && selectedGender) {
+    confirmBtn.classList.remove('disabled');
+    confirmBtn.classList.add('active');
+  } else {
+    confirmBtn.classList.add('disabled');
+    confirmBtn.classList.remove('active');
+  }
+}
+
+// ====== CONFIRM BUTTON ======
+confirmBtn.addEventListener('click', () => {
+  if (confirmBtn.classList.contains('disabled')) {
+    // Show errors
+    if (!characterName) {
+      nameError.classList.add('show');
+    }
+    if (!selectedGender) {
+      genderError.classList.add('show');
+    }
+    return;
+  }
+
+  playClick();
+  
+  // บันทึกข้อมูลตัวละคร
+  const existingData = saveManager.load() || {};
+  
+  const updatedData = {
+    ...existingData,
+    characterName: characterName,
+    gender: selectedGender,
+    characterCreated: true,
+    level: existingData.level || 1,
+    hp: existingData.hp || 100,
+    gold: existingData.gold || 60,
+    scene: existingData.scene || 'intro'
+  };
+  
+  saveManager.save(updatedData);
+  
+  console.log('💾 Character saved:', updatedData);
+  
+  // Fade out and redirect
+  fadeElement.style.opacity = '1';
+  
+  setTimeout(() => {
+    window.location.href = 'town2.html';
+  }, 1000);
+});
+
+// ====== IMAGE LOADING ======
+const characterPng = document.getElementById('character-png');
+const maleIcons = document.querySelectorAll('.gender-icon');
+const confirmIcon = document.querySelector('.confirm-icon');
+
+function tryLoadImage(img, fallbackParent) {
+  img.addEventListener('load', () => {
+    img.style.display = 'block';
+    if (fallbackParent) {
+      const fallback = fallbackParent.querySelector('div');
+      if (fallback) fallback.style.display = 'none';
+    }
+  });
+  img.addEventListener('error', () => {
+    img.style.display = 'none';
+  });
+}
+
+tryLoadImage(characterPng, document.getElementById('character-display'));
+</script>
+
+</body>
+</html>

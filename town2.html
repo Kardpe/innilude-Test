@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกม 2D Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background: #000;
+            font-family: Arial, sans-serif;
+            cursor: crosshair;
+        }
+        canvas {
+            display: block;
+            background: #000;
+        }
+        #shopModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #333;
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            border: 3px solid #fff;
+            z-index: 1000;
+            text-align: center;
+            min-width: 300px;
+            max-width: 80%;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        #shopModal h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        #shopModal button {
+            margin-top: 20px;
+            padding: 10px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #shopModal button:hover {
+            background: #45a049;
+        }
+        #shopContent {
+            margin: 20px 0;
+        }
+        #statusWindow {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            width: 330px;
+            height: 130px;
+            background: url("assets/image/profile/status.png") center / cover no-repeat;
+            border: 1px solid #fff;
+            border-radius: 8px;
+            display: flex;
+            z-index: 200;
+            padding: 8px;
+            gap: 10px;
+        }
+        #profilePic {
+            width: 100px;
+            height: 100px;
+            background: #333;
+            border: 0.1px solid #fff;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #profilePic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #statusInfo {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+        #characterName {
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 🆕 สไตล์เหรียญ */
+        #coinDisplay {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 16px;
+            color: #FFD700;
+            text-shadow: 1px 1px 2px #000;
+        }
+        #coinIcon {
+            width: 20px;
+            height: 20px;
+            background: url('assets/image/items/coin.png') center / cover no-repeat;
+        }
+        .statBar {
+            margin-bottom: 6px;
+        }
+        .statLabel {
+            color: #fff;
+            font-size: 12px;
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .barContainer {
+            width: 100%;
+            height: 14px;
+            background: #222;
+            border: 1px solid #666;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+        .barFill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .hpBar {
+            background: linear-gradient(90deg, #ff4444, #ff6666);
+        }
+        .mpBar {
+            background: linear-gradient(90deg, #4444ff, #6666ff);
+        }
+        #distanceCounter {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #fff;
+            z-index: 200;
+            display: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        /* 🆕 ESC Menu Styles */
+        #escMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #escMenuContent {
+            background: linear-gradient(135deg, rgba(40, 40, 20, 0.98), rgba(60, 50, 30, 0.98));
+            border: 5px solid #d4af37;
+            border-radius: 20px;
+            padding: 40px 60px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.6), inset 0 0 30px rgba(212, 175, 55, 0.1);
+            text-align: center;
+            min-width: 400px;
+        }
+        
+        #escMenuContent h2 {
+            color: #d4af37;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .menu-btn {
+            background: linear-gradient(135deg, #d4af37, #f4d03f);
+            color: #2a2410;
+            border: 3px solid #8b7321;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.3);
+        }
+        
+        .menu-btn:hover {
+            background: linear-gradient(135deg, #f4d03f, #d4af37);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
+        }
+        
+        .volume-control {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #d4af37;
+        }
+        
+        .volume-control label {
+            color: #d4af37;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        #volumeSlider {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        
+        #volumeValue {
+            color: #fff;
+            font-size: 14px;
+        }
+        
+        /* 🆕 Inventory Styles */
+        #inventoryUI {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #inventoryContent {
+            background: linear-gradient(135deg, rgba(40, 40, 20, 0.98), rgba(60, 50, 30, 0.98));
+            border: 5px solid #d4af37;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.6);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        
+        #inventoryContent h2 {
+            color: #d4af37;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 2px solid #d4af37;
+        }
+        
+        .coin-display-inv {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #FFD700;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .coin-icon-inv {
+            width: 30px;
+            height: 30px;
+            background: url('assets/image/items/coin.png') center / cover no-repeat;
+        }
+        
+        .inventory-capacity {
+            color: #d4af37;
+            font-size: 18px;
+        }
+        
+        #inventoryGrid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .inventory-slot {
+            aspect-ratio: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #8b7321;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .inventory-slot:hover {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.2);
+        }
+        
+        .inventory-slot img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+        
+        .item-quantity {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 12px;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        
+        #itemTooltip {
+            position: fixed;
+            background: rgba(20, 20, 10, 0.95);
+            border: 3px solid #d4af37;
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 2500;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            max-width: 250px;
+        }
+        
+        #itemTooltip h3 {
+            color: #d4af37;
+            margin: 0 0 10px 0;
+            font-size: 16px;
+        }
+        
+        #itemTooltip p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<!-- ===== เพิ่มโค้ดนี้ใน town2.html ก่อน </body> ===== -->
+
+<!-- Dialogue Box -->
+<div id="dialogueBox" style="display: none; position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); width: 80%; max-width: 900px; padding: 25px; border: 4px solid #d4af37; color: white; font-size: 20px; background: rgba(0,0,0,0.9); border-radius: 15px; z-index: 9999; box-shadow: 0 10px 50px rgba(212, 175, 55, 0.5);">
+    <div id="npcNameDisplay" style="font-size: 24px; font-weight: bold; color: #d4af37; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);"></div>
+    <div id="dialogueText" style="min-height: 80px; white-space: pre-wrap; line-height: 1.6;"></div>
+    <div id="nextIndicator" style="position: absolute; right: 20px; bottom: 15px; opacity: 0; animation: blink 1.2s infinite; font-size: 28px; color: #d4af37;">▶</div>
+</div>
+
+<style>
+@keyframes blink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+</style>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <!-- Status Window -->
+    <div id="statusWindow">
+        <div id="profilePic">
+            <img id="profileImage" src="" alt="Kard">
+        </div>
+        <div id="statusInfo">
+            <div id="characterName">
+                <span>Kard</span>
+                <!-- 🆕 แสดงเหรียญถัดจากชื่อ -->
+                <div id="coinDisplay">
+                    <div id="coinIcon"></div>
+                    <span id="coinCounter">0</span>
+                </div>
+            </div>
+            <div class="statBar">
+                <div class="statLabel">
+                    <span>HP</span>
+                    <span><span id="currentHP">50</span>/<span id="maxHP">50</span></span>
+                </div>
+                <div class="barContainer">
+                    <div class="barFill hpBar" id="hpBar" style="width: 100%;"></div>
+                </div>
+            </div>
+            <div class="statBar">
+                <div class="statLabel">
+                    <span>MP</span>
+                    <span><span id="currentMP">10</span>/<span id="maxMP">10</span></span>
+                </div>
+                <div class="barContainer">
+                    <div class="barFill mpBar" id="mpBar" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distance Counter -->
+    <div id="distanceCounter">0 m</div>
+    
+    <!-- 🆕 ESC Menu -->
+    <div id="escMenu" style="display: none;">
+        <div id="escMenuContent">
+            <h2>หยุดชั่วคราว</h2>
+            <div class="menu-buttons">
+                <button id="resumeBtn" class="menu-btn">กลับสู่เกม</button>
+                <div class="volume-control">
+                    <label>ระดับเสียง</label>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="70">
+                    <span id="volumeValue">70%</span>
+                </div>
+                <button id="mainMenuBtn" class="menu-btn">กลับไปหน้าหลัก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🆕 Inventory UI -->
+    <div id="inventoryUI" style="display: none;">
+        <div id="inventoryContent">
+            <h2>กระเป๋า</h2>
+            <div class="inventory-header">
+                <div class="coin-display-inv">
+                    <div class="coin-icon-inv"></div>
+                    <span id="invCoinCounter">0</span>
+                </div>
+                <div class="inventory-capacity">
+                    <span id="invItemCount">0</span> / 50
+                </div>
+            </div>
+            <div id="inventoryGrid"></div>
+            <div id="itemTooltip" style="display: none;"></div>
+            <button id="closeInventoryBtn" class="menu-btn">ปิด (Q)</button>
+        </div>
+    </div>
+    
+    <div id="shopModal">
+        <h2 id="shopTitle">ร้านค้า</h2>
+        <div id="shopContent">
+            <p>กำลังโหลด...</p>
+        </div>
+        <button id="closeShop">กลับ</button>
+    </div>
+
+    <!-- 🆕 ฟังก์ชันอัปเดตเหรียญ -->
+    <script>
+        window.updateCoinDisplay = function(coins) {
+            document.getElementById('coinCounter').textContent = coins;
+        };
+    </script>
+
+    <script src="dialogSystem.js"></script>
+    <script src="inventorySystem.js"></script>
+    <script src="savesystem.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
