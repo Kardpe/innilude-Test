@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nocturne</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  font-family: "Segoe UI", sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+/* === PARTICLES === */
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 2;
+}
+
+#particles.show {
+  opacity: 1;
+}
+
+.particle {
+  position: absolute;
+  bottom: -20px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-120vh); }
+}
+
+/* === TRANSITIONS === */
+.fade-screen {
+  transition: opacity 0.8s ease;
+}
+
+.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fade-in {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* === GAME CONTAINER === */
+#game {
+  width: 100%;
+  height: 100%;
+  background: url("assets/image/bgm225.png") center / cover no-repeat;
+  position: relative;
+  cursor: pointer;
+  z-index: 1;
+}
+
+#game > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* === LOGO === */
+#logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 700px;
+  transform: translate(-50%, -50%);
+  animation: float 4s ease-in-out infinite;
+  transition: top 1.2s ease;
+  filter: drop-shadow(0 0 12px rgba(255,255,255,0.4));
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-18px); }
+}
+
+/* === BUTTONS === */
+#menu-buttons {
+  position: absolute;
+  bottom: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+#menu-buttons.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+button {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+  padding: 14px 48px;
+  font-size: 24px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(255,255,255,0.4);
+  text-shadow: 0 0 8px rgba(255,255,255,0.6);
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: white;
+  color: black;
+  box-shadow: 0 0 18px rgba(255,255,255,0.9);
+  text-shadow: none;
+}
+
+/* === SAVE MENU === */
+#save-menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  color: white;
+  z-index: 1;
+  background: url("assets/image/bgm226.png") center / cover no-repeat;
+}
+
+.save-title {
+  font-size: 32px;
+  letter-spacing: 3px;
+  opacity: 0.9;
+  margin-bottom: 10px;
+}
+
+.save-btn {
+  width: 600px;
+  padding: 20px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.save-btn.has-data {
+  background: rgba(179, 175, 101, 0.1);
+  border-color: rgb(179, 175, 101);
+}
+
+.save-btn.has-data:hover {
+  background: rgba(179, 175, 101, 0.3);
+  border-color: rgb(179, 175, 101);
+  color: white;
+}
+
+.delete-btn {
+  width: 120px;
+  padding: 14px;
+  font-size: 18px;
+  background: rgba(255, 0, 0, 0.1);
+  border-color: rgba(255, 100, 100, 0.5);
+  color: #ff6666;
+  opacity: 0.7;
+  margin-top: 15px;
+}
+
+.delete-btn:hover {
+  background: rgba(255, 0, 0, 0.3);
+  border-color: rgb(255, 100, 100);
+  color: white;
+  opacity: 1;
+}
+
+.skip-cutscene-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  opacity: 0.85;
+  cursor: pointer;
+  user-select: none;
+  margin-top: 10px;
+  padding: 10px 20px;
+  transition: all 0.3s ease;
+}
+
+.skip-cutscene-box:hover {
+  opacity: 1;
+  background: rgba(255,255,255,0.05);
+}
+
+.skip-cutscene-box input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  accent-color: white;
+}
+
+.back-btn {
+  margin-top: 20px;
+  font-size: 18px;
+  opacity: 0.6;
+  padding: 10px 40px;
+}
+
+.back-btn:hover {
+  opacity: 1;
+}
+
+/* === DETAIL MENU === */
+#detail-menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  z-index: 1;
+  background: url("assets/image/bgm225.png") center / cover no-repeat;
+}
+
+.detail-box {
+  width: 70%;
+  max-width: 900px;
+  height: 60%;
+  border: 2px solid white;
+  padding: 24px;
+  font-size: 18px;
+  line-height: 1.8;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.6);
+  box-shadow: 0 0 18px rgba(255,255,255,0.25);
+}
+
+.detail-back {
+  margin-top: 24px;
+  font-size: 18px;
+  opacity: 0.6;
+  padding: 10px 40px;
+}
+
+.detail-back:hover {
+  opacity: 1;
+}
+
+/* === INTRO VIDEO === */
+#intro-layer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: black;
+}
+
+#intro-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+#intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+}
+
+#intro-fade {
+  position: absolute;
+  inset: 0;
+  background: black;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+#intro-skip {
+  position: absolute;
+  bottom: 5%;
+  right: 10%;
+  color: white;
+  opacity: 0.4;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- AUDIO -->
+<audio id="bgm" src="assets/bgm/mainmenu.mp3" loop></audio>
+<audio id="ui-click" src="assets/bgm/click_bell.mp3" preload="auto"></audio>
+
+<!-- MAIN GAME -->
+<div id="game" class="fade-screen fade-in">
+  <img id="logo" src="assets/image/innilude_logo.png" alt="Logo">
+  
+  <div id="menu-buttons">
+    <button id="start-btn">เริ่มต้น</button>
+    <button id="detail-btn">รายละเอียด</button>
+  </div>
+</div>
+
+<!-- DETAIL MENU -->
+<div id="detail-menu" class="fade-screen fade-out hidden">
+  <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+    <div class="detail-box">
+      <p>
+        โลกแห่ง Nocturne คือดินเจี้ยนไร้ท้องฟ้า<br><br>
+        ทุกชีวิตอาศัยอยู่ใต้พื้นพิภพ
+        ความทรงจำ ความกลัน และความตาย
+        ล้วนถูกสลักไว้ในความมืด<br><br>
+      </p>
+    </div>
+    <button class="detail-back">กลับ</button>
+  </div>
+</div>
+
+<!-- SAVE MENU (1 Slot) -->
+<div id="save-menu" class="fade-screen fade-out hidden">
+  <div class="save-title">เริ่มผจญภัย</div>
+  
+  <button class="save-btn" id="continue-btn">ไม่มีข้อมูล</button>
+  <button class="delete-btn" id="delete-btn" style="display: none;">ลบข้อมูล</button>
+  
+  <label class="skip-cutscene-box">
+    <input type="checkbox" id="skip-intro-check">
+    <span>ข้ามคัทซีน</span>
+  </label>
+  
+  <button class="back-btn">กลับ</button>
+</div>
+
+<!-- INTRO VIDEO -->
+<div id="intro-layer">
+  <div id="intro-frame">
+    <video id="intro-video">
+      <source src="assets/video/Intro01.mp4" type="video/mp4">
+    </video>
+    <div id="intro-skip">กด E เพื่อข้าม</div>
+    <div id="intro-fade"></div>
+  </div>
+</div>
+
+<!-- SAVE SYSTEM -->
+<script src="savesystem.js"></script>
+
+<script>
+// ====== STATE ======
+let introPlayed = false;
+let isTransitioning = false;
+let introDone = false;
+
+// ====== ELEMENTS ======
+const bgm = document.getElementById("bgm");
+const clickSound = document.getElementById("ui-click");
+const game = document.getElementById("game");
+const logo = document.getElementById("logo");
+const menu = document.getElementById("menu-buttons");
+const saveMenu = document.getElementById("save-menu");
+const detailMenu = document.getElementById("detail-menu");
+const particles = document.getElementById("particles");
+
+// ====== INIT SAVE SYSTEM ======
+const saveManager = saveSystem;
+
+// ====== UPDATE DISPLAY ======
+function updateSaveDisplay() {
+  const continueBtn = document.getElementById('continue-btn');
+  const deleteBtn = document.getElementById('delete-btn');
+  const displayText = saveManager.getDisplayText();
+  
+  continueBtn.textContent = displayText;
+  
+  if (saveManager.hasData()) {
+    continueBtn.classList.add('has-data');
+    deleteBtn.style.display = 'block';
+  } else {
+    continueBtn.classList.remove('has-data');
+    deleteBtn.style.display = 'none';
+  }
+}
+
+updateSaveDisplay();
+
+// ====== AUDIO ======
+document.addEventListener("click", () => bgm.play().catch(() => {}), { once: true });
+
+function playClick() {
+  clickSound.currentTime = 0;
+  clickSound.play().catch(() => {});
+}
+
+function fadeInBGM() {
+  let v = 0;
+  bgm.volume = 0;
+  bgm.play().catch(() => {});
+  const fade = setInterval(() => {
+    v += 0.02;
+    bgm.volume = Math.min(v, 0.5);
+    if (v >= 0.5) clearInterval(fade);
+  }, 100);
+}
+
+// ====== PARTICLES ======
+let particleInterval = null;
+
+function createParticle() {
+  const p = document.createElement("div");
+  p.className = "particle";
+  const size = Math.random() * 4 + 2;
+  const duration = Math.random() * 20 + 10;
+  
+  p.style.width = p.style.height = size + "px";
+  p.style.left = Math.random() * 100 + "%";
+  p.style.opacity = Math.random() * 0.6 + 0.2;
+  p.style.filter = `blur(${Math.random() * 4}px)`;
+  p.style.animationDuration = duration + "s";
+  
+  particles.appendChild(p);
+  setTimeout(() => p.remove(), duration * 1000);
+}
+
+function startParticles() {
+  if (particleInterval) return;
+  particles.classList.add("show");
+  particleInterval = setInterval(createParticle, 300);
+}
+
+// ====== NAVIGATION ======
+function showScreen(hideEl, showEl) {
+  if (isTransitioning) return;
+  isTransitioning = true;
+  playClick();
+  
+  hideEl.classList.remove("fade-in");
+  hideEl.classList.add("fade-out");
+  
+  showEl.classList.remove("hidden");
+  showEl.classList.remove("fade-out");
+  showEl.classList.add("fade-in");
+  
+  setTimeout(() => {
+    hideEl.classList.add("hidden");
+    isTransitioning = false;
+  }, 800);
+}
+
+// ====== MAIN MENU ======
+game.addEventListener("click", () => {
+  if (introPlayed) return;
+  introPlayed = true;
+  logo.style.top = "35%";
+  menu.classList.add("show");
+  startParticles();
+  fadeInBGM();
+});
+
+// ====== BUTTONS ======
+document.getElementById("start-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  updateSaveDisplay();
+  showScreen(game, saveMenu);
+});
+
+document.getElementById("detail-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  showScreen(game, detailMenu);
+});
+
+document.querySelector(".detail-back").addEventListener("click", () => {
+  showScreen(detailMenu, game);
+});
+
+document.querySelector(".back-btn").addEventListener("click", () => {
+  showScreen(saveMenu, game);
+});
+
+// ====== DELETE BUTTON ======
+document.getElementById('delete-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  playClick();
+  
+  if (confirm('ต้องการลบข้อมูลการเล่นหรือไม่?')) {
+    saveManager.delete();
+    updateSaveDisplay();
+  }
+});
+
+// ====== CONTINUE/NEW GAME ======
+document.getElementById("continue-btn").addEventListener("click", () => {
+  if (isTransitioning || introDone) return;
+  introDone = true;
+  isTransitioning = true;
+  playClick();
+  
+  const skipIntro = document.getElementById("skip-intro-check").checked;
+  
+  if (saveManager.hasData()) {
+    // มีข้อมูล = เล่นต่อ
+    console.log('▶️ Continue game');
+    bgm.pause();
+    bgm.currentTime = 0;
+    saveMenu.classList.add("fade-out");
+    setTimeout(() => {
+      window.location.href = "town2.html"; 
+    }, 800);
+  } else {
+    // ไม่มีข้อมูล = เริ่มใหม่
+    console.log('✨ New game');
+    const saveData = saveManager.createNew(skipIntro);
+    saveManager.save(saveData);
+    
+    bgm.pause();
+    bgm.currentTime = 0;
+    
+    if (skipIntro) {
+      saveMenu.classList.add("fade-out");
+      setTimeout(() => {
+        window.location.href = "Character_create.html";
+      }, 800);
+    } else {
+      playIntro();
+    }
+  }
+});
+
+// ====== INTRO VIDEO ======
+function playIntro() {
+  const layer = document.getElementById("intro-layer");
+  const video = document.getElementById("intro-video");
+  const fade = document.getElementById("intro-fade");
+  
+  saveMenu.classList.add("hidden");
+  game.classList.add("hidden");
+  
+  layer.style.display = "block";
+  fade.style.opacity = "1";
+  
+  video.pause();
+  video.currentTime = 0;
+  video.muted = true;
+  video.play();
+  
+  setTimeout(() => fade.style.opacity = "0", 800);
+  setTimeout(() => video.muted = false, 1200);
+  
+  let skipHandlerActive = true;
+  
+  function endIntro() {
+    if (!skipHandlerActive) return;
+    skipHandlerActive = false;
+    
+    fade.style.opacity = "1";
+    video.pause();
+    document.removeEventListener("keydown", onKeySkip);
+    video.onended = null;
+    
+    setTimeout(() => window.location.href = "Character_create.html", 800);
+  }
+  
+  function onKeySkip(e) {
+    if (e.key.toLowerCase() === "e" || e.code === "KeyE") {
+      endIntro();
+    }
+  }
+  
+  video.onended = endIntro;
+  document.addEventListener("keydown", onKeySkip);
+}
+</script>
+
+</body>
+</html>
